@@ -4,7 +4,14 @@
 
 ## Запуск с нуля
 
-Требуются Python 3.12+ и Git. Docker и PostgreSQL не нужны. Откройте терминал в папке проекта после клонирования репозитория.
+Требуются Python 3.12+ и Git. Docker и PostgreSQL не нужны. Клонируйте репозиторий и откройте его папку:
+
+```bash
+git clone https://github.com/vadimsafronov21-lgtm/corporate-is-lab1.git
+cd corporate-is-lab1
+```
+
+После этого выполняйте команды своей операционной системы.
 
 Windows PowerShell:
 

@@ -13,6 +13,15 @@ if (-not (Test-Path -LiteralPath $pythonPath)) {
     if ($LASTEXITCODE -ne 0) { throw 'Не удалось создать виртуальное окружение.' }
 }
 $wheelDirectory = Join-Path (Split-Path -Parent $PSScriptRoot) '_wheels'
+if (-not (Test-Path -LiteralPath $wheelDirectory)) {
+    $ancestor = Split-Path -Parent $PSScriptRoot
+    for ($i = 0; $i -lt 3; $i++) {
+        $candidate = Join-Path $ancestor '_wheels'
+        if (Test-Path -LiteralPath $candidate) { $wheelDirectory = $candidate; break }
+        $ancestor = Split-Path -Parent $ancestor
+        if (-not $ancestor) { break }
+    }
+}
 if (Test-Path -LiteralPath $wheelDirectory) {
     & $pythonPath -m pip install --no-index --find-links $wheelDirectory -r requirements.txt
 } else {
