@@ -36,11 +36,10 @@ class Command(BaseCommand):
             if i % 6 != 5 and not product.image:
                 image = Image.new('RGB', (1000, 750), ('#e5eee1', '#e6e8ee', '#ede8df', '#e0eae7')[i % 4])
                 d = ImageDraw.Draw(image)
-                # Original product illustrations made with Pillow; no remote image dependency.
                 d.rounded_rectangle((210,160,790,500), radius=20, fill='#243f47')
-            d.rectangle((235,187,765,470), fill=['#80a59a','#a2b0c9','#c9b295'][i % 3])
-            d.polygon([(170,530),(830,530),(770,580),(230,580)], fill='#526b71')
-            d.text((450,325),'TECH', fill='white', stroke_width=1)
+                d.rectangle((235,187,765,470), fill=['#80a59a','#a2b0c9','#c9b295'][i % 3])
+                d.polygon([(170,530),(830,530),(770,580),(230,580)], fill='#526b71')
+                d.text((450,325),'TECH', fill='white', stroke_width=1)
                 buffer = BytesIO()
                 image.save(buffer, format='JPEG', quality=88)
                 product.image.save(f'demo-{i+1}.jpg', ContentFile(buffer.getvalue()), save=True)
