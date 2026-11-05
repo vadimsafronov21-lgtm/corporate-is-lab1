@@ -8,8 +8,8 @@ from .forms import QuantityForm
 def detail(request):
     cart = Cart(request.session)
     from promotions.services import preview_discount
-code = request.session.get('promo_code', '')
-discount, promo_error = preview_discount(code, cart.total)
+    code = request.session.get('promo_code', '')
+    discount, promo_error = preview_discount(code, cart.total)
     return render(request, 'cart/detail.html', {'cart': cart, 'code': code, 'discount': discount, 'promo_error': promo_error, 'payable': cart.total - discount})
 
 @require_POST

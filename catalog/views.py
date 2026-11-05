@@ -20,7 +20,7 @@ def product_list(request, category_slug=None):
         if data['brand']:
             products = products.filter(brand=data['brand'])
         if data['size']:
-        products = products.filter(variants__size=data['size'], variants__stock__gt=0).distinct()
+            products = products.filter(variants__size=data['size'], variants__stock__gt=0).distinct()
         if data['in_stock']:
             products = products.filter(variants__stock__gt=0).distinct()
         products = products.order_by(data['sort'] or '-created_at', 'pk')
