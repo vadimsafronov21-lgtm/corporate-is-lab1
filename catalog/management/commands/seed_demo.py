@@ -27,7 +27,7 @@ class Command(BaseCommand):
                 user.save()
             if login == 'manager':
                 user.groups.add(group)
-        categories = [Category.objects.get_or_create(slug=slug, defaults={'name': name})[0] for slug, name in CATEGORIES]
+        categories = [Category.objects.get_or_create(name=name, defaults={'slug': slug})[0] for slug, name in CATEGORIES]
         brands = [Brand.objects.get_or_create(name=name)[0] for name in ['SHIFT', 'PULSE', 'NORTHLINE']]
         for i, name in enumerate(NAMES):
             product, created = Product.objects.get_or_create(slug=f'item-{i+1:02}', defaults={'name': name, 'category': categories[i % len(categories)], 'brand': brands[i % len(brands)], 'price': Decimal(1900 + (i % 9) * 700), 'description': 'Лёгкая и удобная экипировка для активного дня. Продуманный крой и прочные материалы. Выберите размер с доступным остатком.', })
