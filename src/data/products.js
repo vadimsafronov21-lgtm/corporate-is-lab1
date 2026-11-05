@@ -48,5 +48,38 @@ export const products = [
     "price": 2490,
     "stock": 8,
     "image": "/products/mouse.svg"
+  },
+  {
+    "id": 7,
+    "title": "Ноутбук Campus Light",
+    "category": "Компьютеры",
+    "price": 48990,
+    "stock": 2,
+    "image": "/products/laptop.svg"
+  },
+  {
+    "id": 8,
+    "title": "Веб-камера Meet HD",
+    "category": "Видеосвязь",
+    "price": 5990,
+    "oldPrice": 6990,
+    "stock": 4,
+    "image": "/products/camera.svg"
+  },
+  {
+    "id": 9,
+    "title": "Монитор Vision 24",
+    "category": "Мониторы",
+    "price": 15990,
+    "stock": 6,
+    "image": "/products/monitor.svg"
+  },
+  {
+    "id": 10,
+    "title": "Гарнитура Voice Connect",
+    "category": "Аудио",
+    "price": 6990,
+    "stock": 0,
+    "image": "/products/headphones.svg"
   }
 ];
