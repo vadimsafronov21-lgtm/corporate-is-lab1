@@ -1,4 +1,5 @@
 export const FREE_DELIVERY_FROM = 10000;
+export const initialFilters = { query: '', category: '', inStock: false, sort: 'default' };
 export const money = (value) => new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(value);
 export const discountFor = (total, code) => code.trim().toUpperCase() === 'STUDENT10' ? Math.round(total * 0.1) : 0;
 export function validateCheckout(values) {

@@ -1,16 +1,55 @@
-# React + Vite
+# ТехноМаркет на React
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Учебный проект по лабораторным 0.4 и 0.5. Витрина с 10 товарами, скидками, общим состоянием корзины, поиском и фильтрами, управляемой формой заказа и промокодом STUDENT10. Работает отдельно от Django, как предусмотрено методичками. Заказ выводится в консоль браузера; отправки данных и реальной оплаты нет.
 
-Currently, two official plugins are available:
+## Запуск
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Требуется Node.js 24 LTS либо 22.12+.
 
-## React Compiler
+```powershell
+npm ci
+npm run dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Откройте адрес из терминала, обычно http://localhost:5173/.
 
-## Expanding the Oxlint configuration
+```powershell
+npm run lint
+npm test
+npm run build
+npm run preview
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+preview показывает собранное приложение по HTTP. Папку dist нельзя проверять двойным щелчком по index.html: нужны корректные HTTP-пути модулей и ресурсов. Остановка — Ctrl+C.
+
+Исходные файлы, package.json и package-lock.json хранятся в Git; node_modules и dist исключены. После клонирования npm ci восстанавливает зависимости по lock-файлу. Сборка не требует Node.js на статическом хостинге.
+
+## Устройство
+
+`src/data/products.js` — исходный каталог. `Header`, `ProductList`, `ProductCard`, `Footer` — компоненты лабораторной 0.4. Тег `lab-0.4` сохраняет этап с локальным useState в карточках. Открыть его отдельно можно командой `git worktree add ../shop-react-lab04 lab-0.4`, затем выполнить npm ci и npm run dev в новой папке.
+
+Основная версия: `App` хранит catalog, cart и filters. Корзина — массив `{productId, quantity}`. ProductCard получает данные и callback onAdd, своего состояния корзины у карточки нет. Header и Cart считают одни и те же товары и суммы. Все изменения через map/filter/spread и функциональные обновления, без мутаций. Отфильтрованный список, сумма и счётчики вычисляются при рендере.
+
+`Filters` — управляемые поиск, категория, наличие и сортировка. `Cart` — плюс, минус, ввод количества, удаление и очистка. Минус на последней штуке удаляет позицию. Пустая строка, ноль и неверный ввод приводятся к безопасному количеству не меньше 1; максимум — остаток.
+
+`CheckoutForm` хранит свои поля и submitted. Ошибки видны после первой попытки отправки; после неё обновляются при вводе. Адрес нужен только курьеру. Есть имя, телефон, почта, радиокнопки, textarea и согласие. Итоговый объект заказа выводится через console.log. После успеха корзина очищается, поля сбрасываются, появляется сообщение, остатки каталога уменьшаются.
+
+Обязательные самостоятельные пункты 0.4 выполнены: четыре новых товара и новая категория, oldPrice и процент скидки, Footer с годом, количество доступных товаров. Сортировка использует toSorted без изменения исходного массива.
+
+Обязательные самостоятельные пункты 0.5 выполнены: ввод количества, «Найдено N из M» и сброс, порог бесплатной доставки 10 000 ₽ в константе, промокод STUDENT10 без учёта регистра. Формула скидки написана один раз в utils и используется в форме и при создании заказа. Дополнительно выполнено списание остатков. В utils/cartReducer.js приведён чистый редьюсер для учебного сравнения; основная версия использует useState.
+
+Изменения существуют только в памяти вкладки и сбрасываются при перезагрузке. Это соответствует этапу изучения состояния; постоянное хранение и соединение с Django относятся к следующим работам.
+
+## Проверка в браузере
+
+1. Найдите «НАУШНИКИ», примените категорию и наличие, проверьте сортировку.
+2. Найдите несуществующее слово, нажмите «Сбросить фильтры» в пустом результате.
+3. Добавьте товар несколько раз: больше stock добавить нельзя.
+4. Измените количество, введите 0 и пустую строку, уменьшите последнюю штуку.
+5. Откройте оформление, отправьте пустую форму, проверьте сообщения.
+6. Выберите курьера: появляется обязательный адрес. Для самовывоза адрес не нужен.
+7. Введите STUDENT10, затем неверный код: сумма и ошибка должны меняться.
+8. Оформите заказ с корректными данными: откройте консоль, покажите объект заказа и уменьшение остатков.
+9. В React Developer Tools выберите App: видны catalog/cart/filters. Выберите CheckoutForm: видны values/submitted. В теге lab-0.4 у ProductCard видно локальное inCart.
+
+В исходном HTML находится root и подключение модуля, а карточки появляются после выполнения React; их видно во вкладке Elements.
