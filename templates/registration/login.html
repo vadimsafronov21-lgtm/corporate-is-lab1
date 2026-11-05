@@ -1,0 +1,1 @@
+{% extends 'helpdesk/base.html' %}{% block content %}<div class="narrow"><h1>Вход в систему</h1><div class="panel"><form method="post">{% csrf_token %}{{ form.as_p }}<input type="hidden" name="next" value="{{ next }}"><button>Войти</button></form><p class="muted">Демонстрационные учётные записи указаны в README.</p></div></div>{% endblock %}
