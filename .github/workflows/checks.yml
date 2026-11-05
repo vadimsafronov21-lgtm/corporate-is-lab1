@@ -1,8 +1,14 @@
-name: Django checks
+name: All projects
 on: [push, pull_request]
 jobs:
-  test:
+  django:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: ['.', 'labs/helpdesk', 'labs/shop']
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -12,3 +18,19 @@ jobs:
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py test
+  react:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/shop-react
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: labs/shop-react/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
