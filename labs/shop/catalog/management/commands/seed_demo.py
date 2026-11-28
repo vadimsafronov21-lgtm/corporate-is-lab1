@@ -31,8 +31,9 @@ class Command(BaseCommand):
         brands = [Brand.objects.get_or_create(name=name)[0] for name in ['TechLine', 'StudyWorks', 'Nova']]
         for i, name in enumerate(NAMES):
             product, created = Product.objects.get_or_create(slug=f'item-{i+1:02}', defaults={'name': name, 'category': categories[i % len(categories)], 'brand': brands[i % len(brands)], 'price': Decimal(1500 + (i % 10) * 3400), 'description': 'Надёжное устройство для работы, учёбы и повседневных задач. Подробные характеристики можно уточнить у менеджера.', 'stock': 0 if i == 7 else 3 + i % 8})
-            if created:
-                pass
+            if created and i % 4 == 0:
+                product.old_price = (product.price * Decimal('1.20')).quantize(Decimal('0.01'))
+                product.save(update_fields=['old_price'])
             if i % 6 != 5 and not product.image:
                 image = Image.new('RGB', (1000, 750), ('#e5eee1', '#e6e8ee', '#ede8df', '#e0eae7')[i % 4])
                 d = ImageDraw.Draw(image)
