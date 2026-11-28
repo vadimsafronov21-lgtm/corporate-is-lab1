@@ -25,6 +25,19 @@ class OrderTests(TestCase):
         self.item = ProductVariant.objects.create(product=self.product, size='42', stock=5, sku='SHOE-42')
         self.cart = Cart(SessionStore())
         self.cart.add(self.item, 2)
+    def test_empty_checkout_shows_required_field_errors(self):
+        self.client.force_login(self.user)
+        self.client.post(f'/cart/add/{self.item.pk}/', {'quantity': 1})
+        response = self.client.post('/orders/checkout/', {})
+        self.assertEqual(response.status_code, 200)
+        self.assertFormError(response.context['form'], 'name', 'Обязательное поле.')
+        self.assertFalse(Order.objects.exists())
+
+    def test_empty_registration_shows_required_field_errors(self):
+        response = self.client.post('/accounts/register/', {})
+        self.assertEqual(response.status_code, 200)
+        self.assertFormError(response.context['form'], 'username', 'Обязательное поле.')
+
     def test_order_decrements_stock(self):
         order = place_order(self.user, self.cart, DETAILS)
         self.item.refresh_from_db()
