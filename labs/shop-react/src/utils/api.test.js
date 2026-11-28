@@ -96,3 +96,123 @@ test("a refresh completing after logout cannot resurrect the session", async () 
   await assert.rejects(api.request("/auth/me/", { auth: true }));
   assert.equal(tokens, null);
 });
+test("delayed 401 cannot replay an account A order under account B", async () => {
+  let tokens = { access: "A", refresh: "refresh-A" };
+  const accountB = { access: "B", refresh: "refresh-B" };
+  const calls = [];
+  const api = createClient({
+    getTokens: () => tokens,
+    setTokens: (value) => {
+      tokens = value;
+    },
+    fetcher: async (url, options) => {
+      calls.push({ url, authorization: options.headers.Authorization });
+      if (calls.length === 1) {
+        tokens = accountB;
+        return response({}, 401);
+      }
+      if (url.endsWith("/refresh/")) return response({ access: "A-new" });
+      return response({ id: 99 }, 201);
+    },
+  });
+  await assert.rejects(
+    api.request("/orders/", {
+      auth: true,
+      method: "POST",
+      body: { items: [{ product_id: 1, quantity: 1 }] },
+    }),
+    (error) => error.status === 401,
+  );
+  assert.equal(calls.length, 1);
+  assert.equal(tokens, accountB);
+});
+test("switching accounts while refresh is pending prevents order replay", async () => {
+  let tokens = { access: "A", refresh: "refresh-A" };
+  const accountB = { access: "B", refresh: "refresh-B" };
+  let calls = 0;
+  const api = createClient({
+    getTokens: () => tokens,
+    setTokens: (value) => {
+      tokens = value;
+    },
+    fetcher: async (url) => {
+      calls++;
+      if (url.endsWith("/refresh/")) {
+        tokens = accountB;
+        return response({ access: "A-new" });
+      }
+      return calls === 1 ? response({}, 401) : response({ id: 99 }, 201);
+    },
+  });
+  await assert.rejects(
+    api.request("/orders/", {
+      auth: true,
+      method: "POST",
+      body: { items: [{ product_id: 1, quantity: 1 }] },
+    }),
+    (error) => error.status === 401,
+  );
+  assert.equal(calls, 2);
+  assert.equal(tokens, accountB);
+});
+test("successful stale account response cannot expose its data to a new account", async () => {
+  let tokens = { access: "A", refresh: "refresh-A" };
+  const accountB = { access: "B", refresh: "refresh-B" };
+  const api = createClient({
+    getTokens: () => tokens,
+    fetcher: async () => {
+      tokens = accountB;
+      return response({ username: "A" });
+    },
+  });
+  await assert.rejects(
+    api.request("/auth/me/", { auth: true }),
+    (error) => error.status === 401,
+  );
+  assert.equal(tokens, accountB);
+});
+test("different sessions never share a pending refresh", async () => {
+  let tokens = { access: "A", refresh: "refresh-A" },
+    releaseA,
+    signalStarted;
+  const started = new Promise((resolve) => {
+    signalStarted = resolve;
+  });
+  const held = new Promise((resolve) => {
+    releaseA = resolve;
+  });
+  const refreshes = [];
+  const api = createClient({
+    getTokens: () => tokens,
+    setTokens: (value) => {
+      tokens = value;
+    },
+    fetcher: async (url, options) => {
+      if (url.endsWith("/refresh/")) {
+        const refresh = JSON.parse(options.body).refresh;
+        refreshes.push(refresh);
+        if (refresh === "refresh-A") {
+          signalStarted();
+          await held;
+          return response({ access: "A-new" });
+        }
+        return response({ access: "B-new" });
+      }
+      return options.headers.Authorization === "Bearer B-new"
+        ? response({ username: "B" })
+        : response({}, 401);
+    },
+  });
+  const a = api.request("/auth/me/", { auth: true });
+  await started;
+  tokens = { access: "B", refresh: "refresh-B" };
+  const b = api.request("/auth/me/", { auth: true });
+  // Release the first session after both requests have had time to start.
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  releaseA();
+  const results = await Promise.allSettled([a, b]);
+  assert.equal(results[0].status, "rejected");
+  assert.equal(results[1].status, "fulfilled");
+  assert.equal(results[1].value.username, "B");
+  assert.deepEqual(refreshes, ["refresh-A", "refresh-B"]);
+});

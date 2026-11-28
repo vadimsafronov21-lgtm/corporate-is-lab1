@@ -17,7 +17,7 @@ export function createClient({
   getTokens = () => null,
   setTokens = () => {},
 } = {}) {
-  let refreshing = null;
+  const refreshes = new Map();
   async function request(
     path,
     { body, auth = false, ...options } = {},
@@ -41,8 +41,16 @@ export function createClient({
         : await response
             .json()
             .catch(() => ({ detail: "Сервер вернул некорректный ответ." }));
+    // A response belongs to the session that sent it. Never refresh, clear,
+    // or replay its request after logout or an account switch.
+    if (auth && credentials?.refresh !== getTokens()?.refresh) {
+      throw new ApiError(401, {
+        detail: "Сессия изменилась. Повторите действие после входа.",
+      });
+    }
     if (response.status === 401 && auth && !retried && credentials?.refresh) {
-      if (!refreshing)
+      let refreshing = refreshes.get(credentials.refresh);
+      if (!refreshing) {
         refreshing = (async () => {
           try {
             const fresh = await request("/auth/token/refresh/", {
@@ -60,11 +68,17 @@ export function createClient({
               setTokens(null);
             throw error;
           } finally {
-            refreshing = null;
+            refreshes.delete(credentials.refresh);
           }
         })();
-      await refreshing;
-      if (!getTokens()) throw new ApiError(401, { detail: "Войдите снова." });
+        refreshes.set(credentials.refresh, refreshing);
+      }
+      const refreshed = await refreshing;
+      if (!getTokens() || getTokens().refresh !== refreshed.refresh) {
+        throw new ApiError(401, {
+          detail: "Сессия изменилась. Повторите действие после входа.",
+        });
+      }
       return request(path, { ...options, body, auth }, true);
     }
     if (!response.ok) {
