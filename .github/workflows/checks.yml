@@ -32,5 +32,6 @@ jobs:
           cache-dependency-path: labs/shop-react/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm run format:check
       - run: npm test
       - run: npm run build
