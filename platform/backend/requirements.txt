@@ -1,0 +1,10 @@
+Django==5.2.19
+Pillow==13.0.0
+asgiref==3.13.0
+sqlparse==0.6.1
+tzdata==2026.6
+
+djangorestframework>=3.16,<4
+djangorestframework-simplejwt>=5.5,<6
+django-cors-headers>=4.7,<5
+drf-spectacular>=0.28,<1

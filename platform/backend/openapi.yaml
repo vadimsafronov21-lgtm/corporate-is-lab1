@@ -1,0 +1,2786 @@
+openapi: 3.0.3
+info:
+  title: SPORT SHIFT Platform API
+  version: 2.0.0
+  description: 'D2/M2: sizes, atomic stock reservation, promo limits and manager workspace.'
+paths:
+  /api/auth/me/:
+    get:
+      operationId: auth_me_retrieve
+      description: Профиль текущего пользователя. Роль is_manager рассчитывается сервером;
+        редактируются только личные данные.
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+    patch:
+      operationId: auth_me_partial_update
+      description: Профиль текущего пользователя. Роль is_manager рассчитывается сервером;
+        редактируются только личные данные.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  first_name: Иван
+                  phone: '+79991234567'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  first_name: Иван
+                  phone: '+79991234567'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  first_name: Иван
+                  phone: '+79991234567'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '400':
+          description: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+  /api/auth/register/:
+    post:
+      operationId: auth_register_create
+      description: Регистрация покупателя. Пароль проверяется Django; поля ролей игнорируются.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  username: newbuyer
+                  password: StudyPass2026!
+                  first_name: Иван
+                  email: buyer@example.com
+                  phone: '+79991234567'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  username: newbuyer
+                  password: StudyPass2026!
+                  first_name: Иван
+                  email: buyer@example.com
+                  phone: '+79991234567'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  username: newbuyer
+                  password: StudyPass2026!
+                  first_name: Иван
+                  email: buyer@example.com
+                  phone: '+79991234567'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Register'
+          description: Успешный ответ.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ошибка запроса.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+  /api/auth/token/:
+    post:
+      operationId: auth_token_create
+      description: Вход по логину и паролю, получение пары JWT access/refresh.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  username: buyer
+                  password: StudyPass2026!
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  username: buyer
+                  password: StudyPass2026!
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  username: buyer
+                  password: StudyPass2026!
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '400':
+          description: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+  /api/auth/token/refresh/:
+    post:
+      operationId: auth_token_refresh_create
+      description: Обновление access-токена по действующему refresh-токену.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  refresh: <refresh JWT из ответа входа>
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  refresh: <refresh JWT из ответа входа>
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  refresh: <refresh JWT из ответа входа>
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '400':
+          description: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+  /api/catalog/brands/:
+    get:
+      operationId: catalog_brands_list
+      description: Открытый список брендов без пагинации.
+      tags:
+      - catalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Brand'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+  /api/catalog/categories/:
+    get:
+      operationId: catalog_categories_list
+      description: Открытый список категорий без пагинации.
+      tags:
+      - catalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+  /api/catalog/products/:
+    get:
+      operationId: catalog_products_list
+      description: Открытый каталог активных товаров. Пагинация по 8, фильтры по категории,
+        бренду и размеру, поиск кириллицы без учёта регистра.
+      parameters:
+      - in: query
+        name: brand
+        schema:
+          type: integer
+        description: Идентификатор бренда.
+      - in: query
+        name: category
+        schema:
+          type: integer
+        description: Идентификатор категории.
+      - in: query
+        name: ordering
+        schema:
+          type: string
+          enum:
+          - -name
+          - -price
+          - name
+          - price
+        description: Поле сортировки; минус означает убывание.
+      - in: query
+        name: page
+        schema:
+          type: integer
+        description: Номер страницы; по 8 объектов.
+      - in: query
+        name: search
+        schema:
+          type: string
+        description: Поиск по названию и описанию без учёта регистра, включая кириллицу.
+      - in: query
+        name: size
+        schema:
+          type: string
+        description: Точное значение размера.
+      tags:
+      - catalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductList'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+  /api/catalog/products/{id}/:
+    get:
+      operationId: catalog_products_retrieve
+      description: Активный товар, его размеры и остаток каждого размера. Неактивный
+        товар возвращает 404.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Идентификатор объекта.
+        required: true
+      tags:
+      - catalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '404':
+          description: Объект не найден или принадлежит другому покупателю.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Объект не найден или принадлежит другому покупателю.
+  /api/orders/:
+    get:
+      operationId: orders_list
+      description: Список собственных заказов либо оформление заказа одной транзакцией.
+        Цены, статус и суммы вычисляет сервер. Ошибка откатывает остатки и использование
+        промокода.
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+    post:
+      operationId: orders_create
+      description: Список собственных заказов либо оформление заказа одной транзакцией.
+        Цены, статус и суммы вычисляет сервер. Ошибка откатывает остатки и использование
+        промокода.
+      tags:
+      - orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  name: Иван
+                  phone: '+79991234567'
+                  email: buyer@example.com
+                  address: Новосибирск, ул. Спортивная, 1
+                  comment: Позвонить заранее
+                  promo_code: STUDENT10
+                  items:
+                  - variant_id: 1
+                    quantity: 2
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  name: Иван
+                  phone: '+79991234567'
+                  email: buyer@example.com
+                  address: Новосибирск, ул. Спортивная, 1
+                  comment: Позвонить заранее
+                  promo_code: STUDENT10
+                  items:
+                  - variant_id: 1
+                    quantity: 2
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  name: Иван
+                  phone: '+79991234567'
+                  email: buyer@example.com
+                  address: Новосибирск, ул. Спортивная, 1
+                  comment: Позвонить заранее
+                  promo_code: STUDENT10
+                  items:
+                  - variant_id: 1
+                    quantity: 2
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: Успешный ответ.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ошибка запроса.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+  /api/orders/{id}/:
+    get:
+      operationId: orders_retrieve
+      description: Подробности собственного заказа со снимками цен. Чужой заказ возвращает
+        404.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Идентификатор объекта.
+        required: true
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '404':
+          description: Объект не найден или принадлежит другому покупателю.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Объект не найден или принадлежит другому покупателю.
+  /api/orders/{id}/cancel/:
+    post:
+      operationId: orders_cancel_create
+      description: Отмена собственного нового заказа. Остатки восстанавливаются ровно
+        один раз; повторная отмена — 400.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Идентификатор объекта.
+        required: true
+      tags:
+      - orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: Успешный ответ.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ошибка запроса.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '404':
+          description: Объект не найден или принадлежит другому покупателю.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Объект не найден или принадлежит другому покупателю.
+  /api/promo/check/:
+    post:
+      operationId: promo_check_create
+      description: Открытая проверка промокода по сумме корзины без авторизации и
+        расходования лимита. Возвращает скидку или причину отказа. Оформление повторно
+        считает сумму по данным БД.
+      tags:
+      - promo
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromoCheckRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  code: STUDENT10
+                  subtotal: '3000.00'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PromoCheckRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  code: STUDENT10
+                  subtotal: '3000.00'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PromoCheckRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  code: STUDENT10
+                  subtotal: '3000.00'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PromoResult'
+          description: Успешный ответ.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ошибка запроса.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+  /api/schema/:
+    get:
+      operationId: schema_retrieve
+      description: Схема OpenAPI платформы SPORT SHIFT на русском языке.
+      parameters:
+      - in: query
+        name: format
+        schema:
+          type: string
+          enum:
+          - json
+          - yaml
+        description: Формат выдачи схемы.
+      - in: query
+        name: lang
+        schema:
+          type: string
+          enum:
+          - af
+          - ar
+          - ar-dz
+          - ast
+          - az
+          - be
+          - bg
+          - bn
+          - br
+          - bs
+          - ca
+          - ckb
+          - cs
+          - cy
+          - da
+          - de
+          - dsb
+          - el
+          - en
+          - en-au
+          - en-gb
+          - eo
+          - es
+          - es-ar
+          - es-co
+          - es-mx
+          - es-ni
+          - es-ve
+          - et
+          - eu
+          - fa
+          - fi
+          - fr
+          - fy
+          - ga
+          - gd
+          - gl
+          - he
+          - hi
+          - hr
+          - hsb
+          - hu
+          - hy
+          - ia
+          - id
+          - ig
+          - io
+          - is
+          - it
+          - ja
+          - ka
+          - kab
+          - kk
+          - km
+          - kn
+          - ko
+          - ky
+          - lb
+          - lt
+          - lv
+          - mk
+          - ml
+          - mn
+          - mr
+          - ms
+          - my
+          - nb
+          - ne
+          - nl
+          - nn
+          - os
+          - pa
+          - pl
+          - pt
+          - pt-br
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sr
+          - sr-latn
+          - sv
+          - sw
+          - ta
+          - te
+          - tg
+          - th
+          - tk
+          - tr
+          - tt
+          - udm
+          - ug
+          - uk
+          - ur
+          - uz
+          - vi
+          - zh-hans
+          - zh-hant
+        description: Язык описания схемы.
+      tags:
+      - schema
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/vnd.oai.openapi:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/yaml:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/vnd.oai.openapi+json:
+              schema:
+                type: object
+                additionalProperties: {}
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+  /api/staff/orders/:
+    get:
+      operationId: staff_orders_list
+      description: Все заказы для менеджера, необязательный фильтр по статусу.
+      parameters:
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - cancelled
+          - confirmed
+          - done
+          - new
+          - shipped
+        description: Фильтр по статусу заказа.
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Order'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+  /api/staff/orders/{id}/:
+    get:
+      operationId: staff_orders_retrieve
+      description: Подробности заказа любого покупателя для менеджера.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+        description: Идентификатор объекта.
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+        '404':
+          description: Объект не найден или принадлежит другому покупателю.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Объект не найден или принадлежит другому покупателю.
+  /api/staff/orders/{id}/transition/:
+    post:
+      operationId: staff_orders_transition_create
+      description: Переход new → confirmed → shipped → done либо отмена new/confirmed.
+        Остальные переходы возвращают 400.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+        description: Идентификатор объекта.
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransitionRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  status: confirmed
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransitionRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  status: confirmed
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransitionRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  status: confirmed
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+          description: Успешный ответ.
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Ошибка запроса.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+        '404':
+          description: Объект не найден или принадлежит другому покупателю.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Объект не найден или принадлежит другому покупателю.
+  /api/staff/products/:
+    get:
+      operationId: staff_products_list
+      description: Каталог менеджера, включая скрытые товары. Создание товара поддерживает
+        фотографию multipart/form-data; размеры добавляются отдельно.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Номер страницы; по 8 объектов.
+        schema:
+          type: integer
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProductList'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+    post:
+      operationId: staff_products_create
+      description: Каталог менеджера, включая скрытые товары. Создание товара поддерживает
+        фотографию multipart/form-data; размеры добавляются отдельно.
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  name: Футболка Shift
+                  slug: shift-shirt
+                  description: Для тренировок
+                  price: '1500.00'
+                  category: 1
+                  brand: 1
+                  is_active: true
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  name: Футболка Shift
+                  slug: shift-shirt
+                  description: Для тренировок
+                  price: '1500.00'
+                  category: 1
+                  brand: 1
+                  is_active: true
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProductRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  name: Футболка Shift
+                  slug: shift-shirt
+                  description: Для тренировок
+                  price: '1500.00'
+                  category: 1
+                  brand: 1
+                  is_active: true
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '400':
+          description: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+  /api/staff/products/{id}/:
+    get:
+      operationId: staff_products_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Идентификатор объекта.
+        required: true
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+        '404':
+          description: Объект не найден или принадлежит другому покупателю.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Объект не найден или принадлежит другому покупателю.
+      description: Просмотр и изменение товара менеджером, включая загрузку новой
+        фотографии.
+    patch:
+      operationId: staff_products_partial_update
+      description: Просмотр и изменение товара менеджером, включая загрузку новой
+        фотографии.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Идентификатор объекта.
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProductRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  price: '1700.00'
+                  is_active: true
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProductRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  price: '1700.00'
+                  is_active: true
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProductRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  price: '1700.00'
+                  is_active: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '400':
+          description: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+        '404':
+          description: Объект не найден или принадлежит другому покупателю.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Объект не найден или принадлежит другому покупателю.
+  /api/staff/promos/:
+    get:
+      operationId: staff_promos_list
+      description: 'Промокоды для менеджера: список с числом использований или создание.
+        Процент не выше 100; окончание позже начала.'
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Promo'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+    post:
+      operationId: staff_promos_create
+      description: 'Промокоды для менеджера: список с числом использований или создание.
+        Процент не выше 100; окончание позже начала.'
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromoRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  code: SUMMER10
+                  kind: percent
+                  value: '10.00'
+                  starts_at: '2026-01-01T00:00:00Z'
+                  ends_at: '2027-01-01T00:00:00Z'
+                  usage_limit: 100
+                  min_total: '1000.00'
+                  is_active: true
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PromoRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  code: SUMMER10
+                  kind: percent
+                  value: '10.00'
+                  starts_at: '2026-01-01T00:00:00Z'
+                  ends_at: '2027-01-01T00:00:00Z'
+                  usage_limit: 100
+                  min_total: '1000.00'
+                  is_active: true
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PromoRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  code: SUMMER10
+                  kind: percent
+                  value: '10.00'
+                  starts_at: '2026-01-01T00:00:00Z'
+                  ends_at: '2027-01-01T00:00:00Z'
+                  usage_limit: 100
+                  min_total: '1000.00'
+                  is_active: true
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promo'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '400':
+          description: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+  /api/staff/promos/{id}/:
+    get:
+      operationId: staff_promos_retrieve
+      description: Просмотр, редактирование и деактивация промокода. used_count изменяет
+        только сервис оформления.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Идентификатор объекта.
+        required: true
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promo'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+        '404':
+          description: Объект не найден или принадлежит другому покупателю.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Объект не найден или принадлежит другому покупателю.
+    patch:
+      operationId: staff_promos_partial_update
+      description: Просмотр, редактирование и деактивация промокода. used_count изменяет
+        только сервис оформления.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Идентификатор объекта.
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPromoRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  is_active: false
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPromoRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  is_active: false
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPromoRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  is_active: false
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promo'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '400':
+          description: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+        '404':
+          description: Объект не найден или принадлежит другому покупателю.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Объект не найден или принадлежит другому покупателю.
+  /api/staff/variants/:
+    get:
+      operationId: staff_variants_list
+      description: Размеры и остатки для менеджера. Создание требует товар, размер
+        и неотрицательный остаток. SKU генерируется при отсутствии.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: Номер страницы; по 8 объектов.
+        schema:
+          type: integer
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedVariantList'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+    post:
+      operationId: staff_variants_create
+      description: Размеры и остатки для менеджера. Создание требует товар, размер
+        и неотрицательный остаток. SKU генерируется при отсутствии.
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VariantRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  product: 1
+                  size: M
+                  stock: 10
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VariantRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  product: 1
+                  size: M
+                  stock: 10
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VariantRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  product: 1
+                  size: M
+                  stock: 10
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Variant'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '400':
+          description: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+  /api/staff/variants/{id}/:
+    get:
+      operationId: staff_variants_retrieve
+      description: Просмотр и редактирование размера. Пара товар–размер и SKU должны
+        быть уникальны.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Идентификатор объекта.
+        required: true
+      tags:
+      - staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Variant'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+        '404':
+          description: Объект не найден или принадлежит другому покупателю.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Объект не найден или принадлежит другому покупателю.
+    patch:
+      operationId: staff_variants_partial_update
+      description: Просмотр и редактирование размера. Пара товар–размер и SKU должны
+        быть уникальны.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        description: Идентификатор объекта.
+        required: true
+      tags:
+      - staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedVariantRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  stock: 15
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedVariantRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  stock: 15
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedVariantRequest'
+            examples:
+              Запрос:
+                summary: Пример запроса
+                value:
+                  stock: 15
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Variant'
+          description: Успешный ответ.
+        '401':
+          description: Требуется действующий JWT.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуется действующий JWT.
+        '400':
+          description: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Ошибка полей или нарушение бизнес-правила; данные не изменены.
+        '403':
+          description: Требуются права менеджера.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Требуются права менеджера.
+        '404':
+          description: Объект не найден или принадлежит другому покупателю.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+              example:
+                detail: Объект не найден или принадлежит другому покупателю.
+components:
+  schemas:
+    Brand:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Бренд
+          maxLength: 100
+      required:
+      - id
+      - name
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название
+          maxLength: 100
+        slug:
+          type: string
+          title: Адрес
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+      required:
+      - id
+      - name
+      - slug
+    CheckoutItemRequest:
+      type: object
+      properties:
+        variant_id:
+          type: integer
+          minimum: 1
+        quantity:
+          type: integer
+          maximum: 100000
+          minimum: 1
+      required:
+      - quantity
+      - variant_id
+    CheckoutRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        phone:
+          type: string
+          minLength: 1
+          maxLength: 30
+        email:
+          type: string
+          format: email
+          minLength: 1
+        address:
+          type: string
+          minLength: 1
+          maxLength: 300
+        comment:
+          type: string
+          default: ''
+        promo_code:
+          type: string
+          default: ''
+          maxLength: 40
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckoutItemRequest'
+      required:
+      - address
+      - email
+      - items
+      - name
+      - phone
+    Error:
+      type: object
+      properties:
+        detail:
+          type: string
+      required:
+      - detail
+    KindEnum:
+      enum:
+      - percent
+      - fixed
+      type: string
+      description: |-
+        * `percent` - Процент
+        * `fixed` - Сумма в рублях
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user:
+          type: integer
+          readOnly: true
+          title: Покупатель
+        name:
+          type: string
+          readOnly: true
+          title: Получатель
+        phone:
+          type: string
+          readOnly: true
+          title: Телефон
+        email:
+          type: string
+          format: email
+          readOnly: true
+          title: Почта
+        address:
+          type: string
+          readOnly: true
+          title: Адрес доставки
+        comment:
+          type: string
+          readOnly: true
+          title: Комментарий
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEnum'
+          readOnly: true
+          title: Статус
+        status_display:
+          type: string
+          readOnly: true
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Сумма товаров
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Скидка
+        promo_code:
+          type: string
+          readOnly: true
+          title: Промокод
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          title: К оплате
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Создан
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        allowed_transitions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+      required:
+      - address
+      - allowed_transitions
+      - comment
+      - created_at
+      - discount
+      - email
+      - id
+      - items
+      - name
+      - phone
+      - promo_code
+      - status
+      - status_display
+      - subtotal
+      - total
+      - user
+    OrderItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        variant_id:
+          type: integer
+          readOnly: true
+        product_id:
+          type: integer
+          readOnly: true
+        size:
+          type: string
+          readOnly: true
+        name:
+          type: string
+          title: Название на момент покупки
+          maxLength: 240
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Цена на момент покупки
+        quantity:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Количество
+        line_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+      required:
+      - id
+      - line_total
+      - name
+      - price
+      - product_id
+      - quantity
+      - size
+      - variant_id
+    PaginatedProductList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+    PaginatedVariantList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Variant'
+    PatchedProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Название
+          maxLength: 200
+        slug:
+          type: string
+          minLength: 1
+          title: Адрес
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+          title: Описание
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Цена
+        image:
+          type: string
+          format: binary
+          title: Фотография
+        category:
+          type: integer
+          title: Категория
+        brand:
+          type: integer
+          title: Бренд
+        is_active:
+          type: boolean
+          title: Показывать на сайте
+    PatchedProfileRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        email:
+          title: Адрес электронной почты
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          title: Телефон
+          maxLength: 30
+    PatchedPromoRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          title: Код
+          maxLength: 40
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/KindEnum'
+          title: Тип скидки
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Размер скидки
+        starts_at:
+          type: string
+          format: date-time
+          title: Начало действия
+        ends_at:
+          type: string
+          format: date-time
+          title: Окончание действия
+        usage_limit:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Лимит использований
+        min_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Минимальная сумма
+        is_active:
+          type: boolean
+          title: Активен
+    PatchedVariantRequest:
+      type: object
+      properties:
+        product:
+          type: integer
+          title: Товар
+        size:
+          type: string
+          minLength: 1
+          title: Размер
+          maxLength: 20
+        sku:
+          type: string
+          minLength: 1
+        stock:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Остаток
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название
+          maxLength: 200
+        slug:
+          type: string
+          title: Адрес
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+          title: Описание
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Цена
+        image:
+          type: string
+          format: uri
+          nullable: true
+          title: Фотография
+        category:
+          type: integer
+          title: Категория
+        category_name:
+          type: string
+          readOnly: true
+        brand:
+          type: integer
+          title: Бренд
+        brand_name:
+          type: string
+          readOnly: true
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/Variant'
+          readOnly: true
+        stock:
+          type: integer
+          readOnly: true
+        is_active:
+          type: boolean
+          title: Показывать на сайте
+      required:
+      - brand
+      - brand_name
+      - category
+      - category_name
+      - id
+      - name
+      - price
+      - slug
+      - stock
+      - variants
+    ProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Название
+          maxLength: 200
+        slug:
+          type: string
+          minLength: 1
+          title: Адрес
+          maxLength: 50
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+          title: Описание
+        price:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Цена
+        image:
+          type: string
+          format: binary
+          title: Фотография
+        category:
+          type: integer
+          title: Категория
+        brand:
+          type: integer
+          title: Бренд
+        is_active:
+          type: boolean
+          title: Показывать на сайте
+      required:
+      - brand
+      - category
+      - name
+      - price
+      - slug
+    Profile:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          title: Имя пользователя
+          description: Обязательное поле. Не более 150 символов. Только буквы, цифры
+            и символы @/./+/-/_.
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        email:
+          title: Адрес электронной почты
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          title: Телефон
+          maxLength: 30
+        is_manager:
+          type: boolean
+          readOnly: true
+      required:
+      - id
+      - is_manager
+      - username
+    Promo:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        code:
+          type: string
+          title: Код
+          maxLength: 40
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/KindEnum'
+          title: Тип скидки
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Размер скидки
+        starts_at:
+          type: string
+          format: date-time
+          title: Начало действия
+        ends_at:
+          type: string
+          format: date-time
+          title: Окончание действия
+        usage_limit:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Лимит использований
+        used_count:
+          type: integer
+          readOnly: true
+          title: Использовано
+        min_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Минимальная сумма
+        is_active:
+          type: boolean
+          title: Активен
+      required:
+      - code
+      - ends_at
+      - id
+      - starts_at
+      - used_count
+      - value
+    PromoCheckRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 40
+        subtotal:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+      required:
+      - code
+      - subtotal
+    PromoRequest:
+      type: object
+      properties:
+        code:
+          type: string
+          minLength: 1
+          title: Код
+          maxLength: 40
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/KindEnum'
+          title: Тип скидки
+        value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          title: Размер скидки
+        starts_at:
+          type: string
+          format: date-time
+          title: Начало действия
+        ends_at:
+          type: string
+          format: date-time
+          title: Окончание действия
+        usage_limit:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Лимит использований
+        min_total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Минимальная сумма
+        is_active:
+          type: boolean
+          title: Активен
+      required:
+      - code
+      - ends_at
+      - starts_at
+      - value
+    PromoResult:
+      type: object
+      properties:
+        code:
+          type: string
+        discount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+        valid:
+          type: boolean
+      required:
+      - code
+      - discount
+      - total
+      - valid
+    Register:
+      type: object
+      properties:
+        username:
+          type: string
+          title: Имя пользователя
+          description: Обязательное поле. Не более 150 символов. Только буквы, цифры
+            и символы @/./+/-/_.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        email:
+          title: Адрес электронной почты
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          title: Телефон
+          maxLength: 30
+      required:
+      - username
+    RegisterRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          title: Имя пользователя
+          description: Обязательное поле. Не более 150 символов. Только буквы, цифры
+            и символы @/./+/-/_.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        email:
+          title: Адрес электронной почты
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        phone:
+          type: string
+          title: Телефон
+          maxLength: 30
+      required:
+      - password
+      - username
+    StatusEnum:
+      enum:
+      - new
+      - confirmed
+      - shipped
+      - done
+      - cancelled
+      type: string
+      description: |-
+        * `new` - Новый
+        * `confirmed` - Подтверждён
+        * `shipped` - Отправлен
+        * `done` - Выполнен
+        * `cancelled` - Отменён
+    TokenObtainPair:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - refresh
+    TokenObtainPairRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - username
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+      required:
+      - access
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - refresh
+    TransitionRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+      required:
+      - status
+    Variant:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        product:
+          type: integer
+          title: Товар
+        size:
+          type: string
+          title: Размер
+          maxLength: 20
+        sku:
+          type: string
+        stock:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Остаток
+      required:
+      - id
+      - product
+      - size
+    VariantRequest:
+      type: object
+      properties:
+        product:
+          type: integer
+          title: Товар
+        size:
+          type: string
+          minLength: 1
+          title: Размер
+          maxLength: 20
+        sku:
+          type: string
+          minLength: 1
+        stock:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          title: Остаток
+      required:
+      - product
+      - size
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

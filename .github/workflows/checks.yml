@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        project: ['.', 'labs/helpdesk', 'labs/shop']
+        project: ['.', 'labs/helpdesk', 'labs/shop', 'platform/backend']
     defaults:
       run:
         working-directory: ${{ matrix.project }}
@@ -20,18 +20,41 @@ jobs:
       - run: python manage.py test
   react:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: ['labs/shop-react', 'platform/frontend']
     defaults:
       run:
-        working-directory: labs/shop-react
+        working-directory: ${{ matrix.project }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: labs/shop-react/package-lock.json
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+  mobile:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: labs/shop-mobile
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: labs/shop-mobile/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npx expo-doctor
+      - run: npx expo export --platform web --max-workers 2

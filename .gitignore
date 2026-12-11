@@ -6,6 +6,10 @@ db.sqlite3
 db.sqlite3-*
 media/
 .env
+.env.*
+!.env.example
+.expo/
+coverage/
 node_modules/
 dist/
 *.log
