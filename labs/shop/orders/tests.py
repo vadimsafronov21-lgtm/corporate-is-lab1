@@ -64,6 +64,19 @@ class OrderTests(TestCase):
         self.assertEqual(self.client.post(f'/orders/{order.pk}/cancel/').status_code, 404)
     def test_checkout_requires_login(self):
         self.assertEqual(self.client.get('/orders/checkout/').status_code, 302)
+
+    def test_empty_checkout_post_shows_required_errors(self):
+        self.client.force_login(self.user)
+        self.client.post(f'/cart/add/{self.item.pk}/', {'quantity': 1})
+        response = self.client.post('/orders/checkout/', {})
+        self.assertTrue(response.context['form'].is_bound)
+        self.assertIn('name', response.context['form'].errors)
+        self.assertFalse(Order.objects.exists())
+
+    def test_empty_registration_post_shows_required_errors(self):
+        response = self.client.post('/accounts/register/', {})
+        self.assertTrue(response.context['form'].is_bound)
+        self.assertIn('username', response.context['form'].errors)
     def test_own_order_page(self):
         order = place_order(self.user, self.cart, DETAILS)
         self.client.force_login(self.user)

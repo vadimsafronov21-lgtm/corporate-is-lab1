@@ -16,6 +16,21 @@ class TicketTests(TestCase):
         cls.it.groups.add(group)
         cls.ticket = Ticket.objects.create(title='Не работает принтер', author='Алиса', created_by=cls.employee)
         cls.foreign = Ticket.objects.create(title='Чужая заявка', author='Боб', created_by=cls.other)
+    def test_empty_posts_show_required_field_errors(self):
+        for user, url, field in [
+            (self.employee, '/tickets/new/', 'title'),
+            (self.employee, reverse('ticket_edit', args=[self.ticket.pk]), 'title'),
+            (self.it, reverse('ticket_process', args=[self.ticket.pk]), 'status'),
+        ]:
+            with self.subTest(url=url):
+                self.client.force_login(user)
+                response = self.client.post(url, {})
+                self.assertEqual(response.status_code, 200)
+                self.assertFormError(response.context['form'], field, 'Обязательное поле.')
+        self.ticket.refresh_from_db()
+        self.assertEqual(self.ticket.status, Ticket.Status.NEW)
+        self.assertEqual(self.ticket.title, 'Не работает принтер')
+
     def test_login_required(self):
         self.assertRedirects(self.client.get('/tickets/'), '/accounts/login/?next=/tickets/')
     def test_employee_sees_only_own(self):

@@ -29,6 +29,8 @@ class Product(models.Model):
     slug = models.SlugField('Адрес', unique=True)
     description = models.TextField('Описание', blank=True)
     price = models.DecimalField('Цена', max_digits=12, decimal_places=2, validators=[MinValueValidator(0)])
+    old_price = models.DecimalField('Цена до скидки', max_digits=12, decimal_places=2,
+                                    null=True, blank=True, validators=[MinValueValidator(0)])
     image = models.ImageField('Фотография', upload_to='products/', blank=True)
     is_active = models.BooleanField('Показывать на сайте', default=True)
     search_text = models.TextField(editable=False, blank=True)

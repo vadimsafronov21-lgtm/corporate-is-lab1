@@ -5,6 +5,7 @@ from django.urls import include, path
 from accounts.views import register
 
 urlpatterns = [
+    path('api/', include('api.urls')),
     path('admin/', admin.site.urls), path('accounts/register/', register, name='register'),
     path('accounts/', include('django.contrib.auth.urls')), path('cart/', include('cart.urls')),
     path('orders/', include('orders.urls')), 

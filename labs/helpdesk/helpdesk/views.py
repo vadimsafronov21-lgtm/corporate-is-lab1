@@ -37,7 +37,7 @@ def ticket_detail(request, pk):
 
 @login_required
 def ticket_create(request):
-    form = TicketForm(request.POST or None)
+    form = TicketForm(request.POST if request.method == 'POST' else None)
     if request.method == 'POST' and form.is_valid():
         ticket = form.save(commit=False)
         ticket.created_by = request.user
@@ -51,7 +51,7 @@ def ticket_edit(request, pk):
     ticket = get_object_or_404(visible_tickets(request.user), pk=pk)
     if not ticket.can_edit(request.user):
         raise PermissionDenied
-    form = TicketForm(request.POST or None, instance=ticket)
+    form = TicketForm(request.POST if request.method == 'POST' else None, instance=ticket)
     if request.method == 'POST' and form.is_valid():
         form.save()
         messages.success(request, 'Заявка сохранена.')
@@ -63,7 +63,7 @@ def ticket_process(request, pk):
     if not is_it(request.user) or not request.user.has_perm('helpdesk.change_ticket'):
         raise PermissionDenied
     ticket = get_object_or_404(Ticket, pk=pk)
-    form = ProcessForm(request.POST or None, instance=ticket)
+    form = ProcessForm(request.POST if request.method == 'POST' else None, instance=ticket)
     if request.method == 'POST' and form.is_valid():
         form.save()
         messages.success(request, 'Статус и исполнитель обновлены.')

@@ -14,7 +14,7 @@ def checkout(request):
     if not cart.rows:
         messages.error(request, 'Добавьте товары в корзину.')
         return redirect('cart:detail')
-    form = CheckoutForm(request.POST or None, initial={'name': request.user.get_full_name(), 'email': request.user.email, 'phone': request.user.phone})
+    form = CheckoutForm(request.POST if request.method == 'POST' else None, initial={'name': request.user.get_full_name(), 'email': request.user.email, 'phone': request.user.phone})
     if request.method == 'POST' and form.is_valid():
         try:
             order = place_order(request.user, cart, form.cleaned_data, request.session.get('promo_code', ''))
