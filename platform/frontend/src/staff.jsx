@@ -12,7 +12,7 @@ import {
 } from "react-router";
 import { useShop } from "./useShop";
 import { useRequest, useDocumentTitle } from "./hooks";
-import { money, statuses } from "./domain";
+import { money, orderTitle, statuses } from "./domain";
 import { Field, Failure, Result } from "./ui";
 function StaffLayout() {
   return (
@@ -121,7 +121,7 @@ function StaffOrder({ order: o, reload }) {
       </p>
       <p>
         {o.items
-          .map((r) => `${r.name || r.product_name}, ${r.size} × ${r.quantity}`)
+          .map((r) => `${orderTitle(r)}, ${r.size} × ${r.quantity}`)
           .join("; ")}
       </p>
       <strong>{money(o.total)}</strong>

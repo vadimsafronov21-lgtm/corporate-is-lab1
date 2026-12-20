@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { useShop } from "./useShop";
 import { useRequest, useDocumentTitle } from "./hooks";
-import { money, statuses, checkoutPayload } from "./domain";
+import { money, orderTitle, statuses, checkoutPayload } from "./domain";
 import { cartDetails, useCartProducts, usePromo } from "./cartHooks";
 import { Field, Failure, Result } from "./ui";
 export default function Orders({ mode }) {
@@ -241,7 +241,7 @@ function OrderDetail() {
           <div className="stack">
             {o.items.map((r, i) => (
               <div className="cart-row" key={r.id || i}>
-                <strong>{r.name || r.product_name}</strong>
+                <strong>{orderTitle(r)}</strong>
                 <span>
                   Размер {r.size} × {r.quantity}
                 </span>

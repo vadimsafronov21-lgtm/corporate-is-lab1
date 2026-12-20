@@ -57,6 +57,13 @@ export function safeReturn(value) {
 export function access(user, manager = false) {
   return !user ? "login" : manager && !user.is_manager ? "denied" : "allowed";
 }
+export function orderTitle(item) {
+  const title = item.name || item.product_name;
+  const suffix = ` / ${item.size}`;
+  return item.size && title?.endsWith(suffix)
+    ? title.slice(0, -suffix.length)
+    : title;
+}
 export function checkoutPayload(values, cart, code) {
   return {
     ...values,

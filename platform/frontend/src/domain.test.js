@@ -5,9 +5,15 @@ import {
   addVariant,
   cleanCart,
   checkoutPayload,
+  orderTitle,
   promoMatches,
   safeReturn,
 } from "./domain.js";
+test("order title separates the size from the saved product name", () => {
+  assert.equal(orderTitle({ name: "Sport / M", size: "M" }), "Sport");
+  assert.equal(orderTitle({ name: "Sport / M", size: "L" }), "Sport / M");
+  assert.equal(orderTitle({ product_name: "Sport", size: "M" }), "Sport");
+});
 test("cart keeps sizes independently and caps each at its own stock", () => {
   let cart = addVariant([], 1, { id: 5, stock: 1 });
   assert.equal(addVariant(cart, 1, { id: 5, stock: 1 }), cart);
