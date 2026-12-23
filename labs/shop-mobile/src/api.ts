@@ -103,7 +103,8 @@ async function fetchJSON(path: string, init: RequestInit = {}) {
     if (error instanceof ApiError) throw error;
     if (
       error instanceof Error &&
-      (error.name === "AbortError" || error instanceof TypeError)
+      (error.name === "AbortError" || error instanceof TypeError ||
+        error.message.includes("fetch failed") || error.message.includes("Network request failed"))
     )
       throw new Error(
         `Сервер ${API_URL} недоступен. Проверьте Wi-Fi, адрес и запуск Django на 0.0.0.0:8001.`,
