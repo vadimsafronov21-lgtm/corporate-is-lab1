@@ -4,12 +4,27 @@ import type { Tokens } from "./types";
 import { ApiError, createSessionClient } from "./session-client";
 export { ApiError } from "./session-client";
 const configured = process.env.EXPO_PUBLIC_API_URL;
-export const API_URL = (configured || "http://127.0.0.1:8001/api").replace(
+export let API_URL = (configured || "http://127.0.0.1:8001/api").replace(
   /\/$/,
   "",
 );
 let expired: () => void = () => {};
 const key = "shop.jwt.v1";
+const lanHost = process.env.EXPO_PUBLIC_LAB_HOST;
+export const servers = Platform.OS === "android" && !configured
+  ? [
+      { label: "USB", url: "http://127.0.0.1:8001/api" },
+      ...(lanHost ? [{ label: "Wi-Fi", url: `http://${lanHost}:8001/api` }] : []),
+      { label: "Эмулятор", url: "http://10.0.2.2:8001/api" },
+    ]
+  : [];
+const serverKey = "shop.server.v1";
+export async function chooseServer(url: string) {
+  if (!servers.some((s) => s.url === url)) throw new Error("Неизвестный сервер");
+  await saveTokens(null);
+  await SecureStore.setItemAsync(serverKey, url);
+  API_URL = url;
+}
 export function onExpired(handler: () => void) {
   expired = handler;
 }
@@ -25,6 +40,11 @@ const client = createSessionClient({
 export const saveTokens = client.setTokens;
 export async function loadTokens() {
   if (Platform.OS === "web") return;
+  if (servers.length) {
+    const saved = await SecureStore.getItemAsync(serverKey);
+    if (saved && servers.some((s) => s.url === saved)) API_URL = saved;
+    else if (saved) await saveTokens(null);
+  }
   const raw = await SecureStore.getItemAsync(key);
   let value: Tokens | null = null;
   try {

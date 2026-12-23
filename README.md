@@ -5,6 +5,12 @@
 **Сафронов Денис Дмитриевич, ПИ401**  
 Вариант Д2-М2. Размеры и остатки, промокоды и скидки.
 
+## Итоговая версия v2.0
+
+- [Веб-платформа SPORT SHIFT](platform/README.md) использует Django на 8002 и React на 5174.
+- [Android-клиент ЛР 0.9](labs/shop-mobile/README.md) работает с отдельным магазином техники из `labs/shop` на 8001. [Скачать учебный APK](https://github.com/vadimsafronov21-lgtm/corporate-is-lab1/releases/download/v2.0/shop-mobile.apk).
+- [Проверки и результаты](platform/VERIFICATION.md) и [сценарии защиты](platform/DEFENSE.md).
+
 ## Как запустить
 
 Итоговый проект находится в [platform](platform/README.md). Понадобятся Python 3.12+ и Node.js 24. Команды для Windows выполняются из корня репозитория в двух окнах PowerShell.

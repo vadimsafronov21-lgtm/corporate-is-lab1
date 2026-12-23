@@ -1,13 +1,13 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { FlatList, Text, View } from "react-native";
-import { request } from "../../api";
+import { FlatList, ScrollView, Text, View } from "react-native";
+import { API_URL, chooseServer, request, servers } from "../../api";
 import type { Order } from "../../types";
 import { money } from "../../domain";
 import { useShop } from "../../state";
 import { Button, Message, styles } from "../../ui";
 export default function Profile() {
-  const { user, status, logout, authError, retry } = useShop();
+  const { user, status, logout, authError, retry, clear } = useShop();
   const [orders, setOrders] = useState<Order[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -36,7 +36,7 @@ export default function Profile() {
   useFocusEffect(load);
   if (status !== "authenticated")
     return (
-      <View style={[styles.screen, styles.content]}>
+      <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
         <Text style={styles.title}>Ваш профиль</Text>
         <Text style={styles.text}>Войдите, чтобы увидеть свои заказы.</Text>
         {authError ? (
@@ -47,7 +47,33 @@ export default function Profile() {
         ) : null}
         <Button title="Войти" onPress={() => router.push("/login")} />
         <Button title="Регистрация" onPress={() => router.push("/register")} />
-      </View>
+        {servers.length > 0 && (
+          <>
+            <Text style={styles.heading}>Сервер магазина</Text>
+            <Text style={styles.muted}>{API_URL}</Text>
+            {servers.map((server) => (
+              <Button key={server.url} title={server.label}
+                disabled={busy || server.url === API_URL}
+                onPress={async () => {
+                  setBusy(true);
+                  setError("");
+                  try {
+                    await chooseServer(server.url);
+                    clear();
+                    retry();
+                  } catch {
+                    setError("Не удалось сохранить адрес сервера");
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              />
+            ))}
+            <Text style={styles.muted}>Смена сервера очищает корзину. Для Wi-Fi используйте только доверенную сеть и учебные данные.</Text>
+            {error ? <Message error={error} /> : null}
+          </>
+        )}
+      </ScrollView>
     );
   return (
     <FlatList

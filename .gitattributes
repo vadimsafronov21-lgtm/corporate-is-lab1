@@ -1,3 +1,6 @@
 * text=auto
 *.py text eol=lf
 *.sh text eol=lf
+platform/frontend/src/** text eol=lf
+platform/frontend/package.json text eol=lf
+platform/frontend/vite.config.js text eol=lf
