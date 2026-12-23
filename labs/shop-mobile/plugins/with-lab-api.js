@@ -22,7 +22,7 @@ module.exports = function withLabApi(config) {
   return withDangerousMod(config, ["android", async (mod) => {
     const dir = path.join(mod.modRequest.platformProjectRoot, "app/src/main/res/xml");
     await fs.mkdir(dir, { recursive: true });
-    const domains = Array.from(hosts, (host) => "    <domain>" + host + "</domain>").join("\n");
+    const domains = Array.from(hosts, (host) => '    <domain includeSubdomains="false">' + host + "</domain>").join("\n");
     await fs.writeFile(path.join(dir, "lab_network_security.xml"),
       '<network-security-config>\n  <base-config cleartextTrafficPermitted="false"/>\n' +
       '  <domain-config cleartextTrafficPermitted="true">\n' + domains +
